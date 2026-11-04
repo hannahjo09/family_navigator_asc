@@ -1,6 +1,6 @@
 Data Dictionary Quick Reference Guide:
 
-| Standard Column Name | Description | Row 2, Cell 3 |
+| Standard Column Name | Description | Type |
 | --- | --- | --- |
 | unique_id | Unique ID | Int64 |
 | catchment_area_number | # babies in catchment area (DNP NBHS) | Int64 |
