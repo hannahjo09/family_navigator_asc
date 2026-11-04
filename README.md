@@ -7,8 +7,8 @@ Data Dictionary Quick Reference Guide:
 | child_dob | Child date of Birth | datetime64 |
 | final_ip_screen_date | Date of final inpatient screening | datetime64 |
 | final_op_screen_date | Date of final outpatient screening | datetime64 |
-| final_ip_nbhs_result | Final inpatient NBHS result (Pass/DNP) | datetime64 |
-| final_op_nbhs_result | Final outpatient NBHS result (Pass/DNP) | datetime64 |
+| final_ip_nbhs_result | Final inpatient NBHS result (Pass/DNP) | Int64 |
+| final_op_nbhs_result | Final outpatient NBHS result (Pass/DNP) | Int64 |
 | dx_initial_date | Date of initial diagnostic assessment | datetime64 |
 | ei_refer_date | Date of referral to EI/Part C, non-part C | datetime64 |
 | hearing_aid_tech | Hearing technology Used? | Int64 |
