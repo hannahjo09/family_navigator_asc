@@ -1,0 +1,9 @@
+.env
+data/
+.venv/
+__pycache__/
+.vscode/
+logs.log
+report_draft.html
+*.quarto_ipynb
+report_draft_files/

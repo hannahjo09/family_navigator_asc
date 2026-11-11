@@ -66,7 +66,7 @@ def main(token: str):
         stream = client.downloads.download_file(excel_file.id)
         file_bytes = stream.read()
 
-        if folder.name == "Kentucky Data": # TODO IN THE FUTURE: we can put this type of change on each state as needed. Kentucky just had some odd nuances so far.
+        if folder.name == "Kentucky Data": # TODO we can put this type of change on each state as needed. each one has nuances that come with using excel files.
             sheet = "data"   # Kentucky's first sheet is a data dictionary, so i needed to specify the sheet name
             skip = [1]       # row under the headers holds field descriptions
         elif folder.name == "Arkansas Data":

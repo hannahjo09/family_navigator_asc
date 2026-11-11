@@ -1,0 +1,219 @@
+---
+title: "Family Navigator Program"
+format:
+  dashboard:
+    embed-resources: true
+    css: styles.css
+    theme: lux
+jupyter: python3
+---
+
+``` {python}
+#| include: false
+
+from pathlib import Path
+
+import pandas as pd
+import plotly.express as px
+from IPython.display import Markdown
+import numpy as np
+
+BENCHMARKS = {"Screened by 1 month": 30, "Diagnosed by 3 months": 90, "In EI by 6 months": 180}
+
+# Load all the state parquet files to dataframes and concatenate
+dfs = []
+for path in sorted(Path("data").glob("*.parquet")):
+    df = pd.read_parquet(path)
+    df["state"] = path.stem.removesuffix("_Data")
+    dfs.append(df)
+fnp = pd.concat(dfs, ignore_index=True)
+
+# --- Benchmark calculations ---
+# Pick one date per child for screening and EI
+screen_date = fnp["final_op_screen_date"]  
+ei_date = fnp["ei_pc_enroll_date"]
+
+# Days from birth to each step
+fnp["days_to_screen"] = (screen_date - fnp["child_dob"]).dt.days
+fnp["days_to_dx"] = (fnp["dx_initial_date"] - fnp["child_dob"]).dt.days
+fnp["days_to_ei"] = (ei_date - fnp["child_dob"]).dt.days
+
+fnp["days_ref_to_ei"] = (ei_date - fnp["ei_refer_date"]).dt.days # adds a column for days from referral to EI enrollment
+
+def pct_within(days, limit):
+    """Percent of children (with a date) who reached the step within `limit` days."""
+    days = days.dropna()
+    return (days <= limit).mean() * 100
+
+# One row per state
+summary_table = (
+    fnp.groupby("state")
+    .agg(
+        children=("unique_id", "count"),
+        screened=("days_to_screen", lambda d: pct_within(d, BENCHMARKS["Screened by 1 month"])),
+        diagnosed=("days_to_dx", lambda d: pct_within(d, BENCHMARKS["Diagnosed by 3 months"])),
+        in_ei=("days_to_ei", lambda d: pct_within(d, BENCHMARKS["In EI by 6 months"])),
+    )
+    .reset_index()
+    .rename(columns={
+        "state": "State",
+        "children": "Children",
+        "screened": "Screened by 1 month",
+        "diagnosed": "Diagnosed by 3 months",
+        "in_ei": "In EI by 6 months",
+    })
+)
+
+# functions to be used for each state's dashboard
+def benchmark_box(state, benchmark, icon):
+    """Value box contents for one state's benchmark, pulled from summary_table."""
+    value = summary_table.set_index("State").loc[state, benchmark]
+    return dict(
+        icon=icon,
+        color="primary",
+        value="—" if pd.isna(value) else f"{value:.0f}%",
+    )
+
+def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days from birth"):
+    """Histogram of a days column for one state, with an optional reference line."""
+    data = fnp.loc[(fnp["state"] == state) & (fnp[days_col] >= 0), [days_col]].dropna()
+
+    fig = px.histogram(data, x=days_col, nbins=50)
+
+    median = data[days_col].median()
+    if limit is not None:
+        fig.add_vline(x=limit, line_dash="dash", line_color="black", line_width=2,
+                      annotation_text=limit_label, annotation_position="top right")
+    if pd.notna(median):
+        fig.add_annotation(text=f"median {median:.0f} days", xref="paper", yref="paper",
+                           x=1, y=1.08, showarrow=False, font=dict(size=12))
+
+    fig.update_traces(marker_color="#fd8134", marker_line_color="black", marker_line_width=1)
+    fig.update_layout(
+        plot_bgcolor="white",     # area behind the bars
+        paper_bgcolor="white",    # area around the chart (axis labels, margins)
+        xaxis_title=x_title,
+        yaxis_title="Children",
+        showlegend=False,
+        margin=dict(t=30, l=10, r=10, b=10),
+    )
+
+    # Whole-number y-axis ticks
+    counts, _ = np.histogram(data[days_col], bins=50)
+    if counts.max(initial=0) < 10:
+        fig.update_yaxes(dtick=1)
+    fig.update_yaxes(tickformat=",d")
+    fig.update_yaxes(gridcolor="#555454", zerolinecolor="#030303")
+
+    return fig
+```
+
+# Overview
+
+## {.sidebar}
+
+**About this page**
+
+Benchmarks follow the EHDI 1-3-6 guideline: screened by 1 month,
+diagnosed by 3 months, enrolled in early intervention by 6 months.
+
+(Your definitions go here: which screen date counts, what the denominator is.)
+
+## Column
+
+::: {.card}
+The Family Navigator Program (FNP) is a program designed to support families in navigating the early intervention process for children with hearing loss. The program aims to ensure that children are screened, diagnosed, and enrolled in early intervention services in a timely manner.
+:::
+
+```{python}
+#| title: "Program summary by state"
+(
+    summary_table.style
+    .hide(axis="index")
+    .format("{:.0f}%", subset=list(BENCHMARKS), na_rep="—")
+)
+```
+
+# Kentucky
+
+## Row {height=30%}
+
+```{python}
+#| content: valuebox
+#| title: "Screened by 1 month"
+benchmark_box("Kentucky", "Screened by 1 month", "clipboard-check")
+```
+
+```{python}
+#| content: valuebox
+#| title: "Diagnosed by 3 months"
+benchmark_box("Kentucky", "Diagnosed by 3 months", "search")
+```
+
+```{python}
+#| content: valuebox
+#| title: "In EI by 6 months"
+benchmark_box("Kentucky", "In EI by 6 months", "people")
+```
+
+## Row {height=35% .tabset}
+
+```{python}
+#| title: "Screening"
+days_histogram("Kentucky", "days_to_screen",
+               BENCHMARKS["Screened by 1 month"], "1-month benchmark")
+```
+
+```{python}
+#| title: "Diagnosis"
+days_histogram("Kentucky", "days_to_dx",
+               BENCHMARKS["Diagnosed by 3 months"], "3-month benchmark")
+```
+
+```{python}
+#| title: "EI enrollment"
+days_histogram("Kentucky", "days_to_ei",
+               BENCHMARKS["In EI by 6 months"], "6-month benchmark")
+```
+
+# Arkansas
+
+## Row {height=30%}
+
+```{python}
+#| content: valuebox
+#| title: "Screened by 1 month"
+benchmark_box("Arkansas", "Screened by 1 month", "clipboard-check")
+```
+
+```{python}
+#| content: valuebox
+#| title: "Diagnosed by 3 months"
+benchmark_box("Arkansas", "Diagnosed by 3 months", "search")
+```
+
+```{python}
+#| content: valuebox
+#| title: "In EI by 6 months"
+benchmark_box("Arkansas", "In EI by 6 months", "people")
+```
+
+## Row {height=35% .tabset}
+
+```{python}
+#| title: "Screening"
+days_histogram("Arkansas", "days_to_screen",
+               BENCHMARKS["Screened by 1 month"], "1-month benchmark")
+```
+
+```{python}
+#| title: "Diagnosis"
+days_histogram("Arkansas", "days_to_dx",
+               BENCHMARKS["Diagnosed by 3 months"], "3-month benchmark")
+```
+
+```{python}
+#| title: "EI enrollment"
+days_histogram("Arkansas", "days_to_ei",
+               BENCHMARKS["In EI by 6 months"], "6-month benchmark")
+```

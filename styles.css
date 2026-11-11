@@ -1,0 +1,7 @@
+/*-- scss:defaults --*/
+$primary: #2a5d8f;     // main color: navbar, "primary" value boxes, links
+$info: #4b9cc7;
+$success: #3a8a5c;
+$warning: #d08c2b;
+$danger: #b5443a;
+$body-bg: #ffffff;     // page background
