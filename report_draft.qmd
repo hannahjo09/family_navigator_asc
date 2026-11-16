@@ -1,5 +1,5 @@
 ---
-title: "Family Navigator Program"
+title: "FNP Report"
 format:
   dashboard:
     embed-resources: true
@@ -27,6 +27,7 @@ for path in sorted(Path("data").glob("*.parquet")):
     df["state"] = path.stem.removesuffix("_Data")
     dfs.append(df)
 fnp = pd.concat(dfs, ignore_index=True)
+n_states = fnp["state"].nunique()
 
 # --- Benchmark calculations ---
 # Pick one date per child for screening and EI
@@ -63,6 +64,7 @@ summary_table = (
         "in_ei": "In EI by 6 months",
     })
 )
+total_children = int(summary_table["Children"].sum())
 
 # functions to be used for each state's dashboard
 def benchmark_box(state, benchmark, icon):
@@ -82,13 +84,13 @@ def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days 
 
     median = data[days_col].median()
     if limit is not None:
-        fig.add_vline(x=limit, line_dash="dash", line_color="black", line_width=2,
+        fig.add_vline(x=limit, line_dash="dash", line_color="orange", line_width=2,
                       annotation_text=limit_label, annotation_position="top right")
     if pd.notna(median):
         fig.add_annotation(text=f"median {median:.0f} days", xref="paper", yref="paper",
                            x=1, y=1.08, showarrow=False, font=dict(size=12))
 
-    fig.update_traces(marker_color="#fd8134", marker_line_color="black", marker_line_width=1)
+    fig.update_traces(marker_color="#010101", marker_line_color="black", marker_line_width=1)
     fig.update_layout(
         plot_bgcolor="white",     # area behind the bars
         paper_bgcolor="white",    # area around the chart (axis labels, margins)
@@ -121,9 +123,24 @@ diagnosed by 3 months, enrolled in early intervention by 6 months.
 
 ## Column
 
-::: {.card}
+
 The Family Navigator Program (FNP) is a program designed to support families in navigating the early intervention process for children with hearing loss. The program aims to ensure that children are screened, diagnosed, and enrolled in early intervention services in a timely manner.
-:::
+
+### Row {height="200px"}
+
+```{python}
+#| content: valuebox
+#| title: "States represented"
+dict(icon="geo-alt", color="primary", value=n_states)
+```
+
+```{python}
+#| content: valuebox
+#| title: "Children in program data"
+dict(icon="people-fill", color="primary", value=f"{total_children:,}")
+```
+
+### Row
 
 ```{python}
 #| title: "Program summary by state"
