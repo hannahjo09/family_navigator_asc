@@ -115,13 +115,6 @@ def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days 
 
     return fig
 
-def historical_box(perc, benchmark, icon):
-    """Value box contents for one state's historical data, hardcoded for now"""
-    return dict(
-        icon=icon,
-        color="primary",
-        value="—" if perc is None else f"{perc:.0f}%",
-    )    
 
 ```
 
@@ -258,52 +251,21 @@ days_histogram("Alaska", "days_to_ei",
 Content coming soon.
 :::
 
-## Row 
-```{python}
-#| content: valuebox
-dict(icon="calendar", color="light", value="2023")
-```
+## Row
 
 ```{python}
-#| content: valuebox
-#| title: "Screened by 1 month"
-historical_box(92.26, "Screened by 1 month", "clipboard-check")
-```
-
-```{python}
-#| content: valuebox
-#| title: "Diagnosed by 3 months"
-historical_box(75.63, "Diagnosed by 3 months", "search")
-```
-
-```{python}
-#| content: valuebox
-#| title: "In EI by 6 months"
-historical_box(81.9, "In EI by 6 months", "people")
-```
-
-## Row 
-```{python}
-#| content: valuebox
-dict(icon="calendar", color="light", value="2024")
-```
-
-```{python}
-#| content: valuebox
-#| title: "Screened by 1 month"
-historical_box(93.04, "Screened by 1 month", "clipboard-check")
-```
-
-```{python}
-#| content: valuebox
-#| title: "Diagnosed by 3 months"
-historical_box(72.94, "Diagnosed by 3 months", "search")
-```
-
-```{python}
-#| content: valuebox
-#| title: "In EI by 6 months"
-historical_box(55.56, "In EI by 6 months", "people")
+#| title: "Historical benchmarks"
+illinois_history = pd.DataFrame({
+    "Year": ["2023", "2024"],
+    "Screened by 1 month": [92.26, 93.04],
+    "Diagnosed by 3 months": [75.63, 72.94],
+    "In EI by 6 months": [81.9, 55.56],
+})
+(
+    illinois_history.style
+    .hide(axis="index")
+    .format("{:.0f}%", subset=list(BENCHMARKS), na_rep="—")
+)
 ```
 
 
