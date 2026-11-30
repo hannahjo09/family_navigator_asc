@@ -1,0 +1,13 @@
+/*-- scss:defaults --*/
+$primary: #030303;     // main color: navbar, "primary" value boxes, links
+$info: #4b9cc7;
+$success: #3a8a5c;
+$warning: #d08c2b;
+$danger: #b5443a;
+$body-bg: #ffffff;     // page background
+
+/*-- scss:rules --*/
+.bslib-value-box[style*="background"],
+.bslib-value-box[style*="background"] * {
+  color: #000 !important;
+}

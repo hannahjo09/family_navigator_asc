@@ -39,7 +39,7 @@ def main(token: str):
         print(folder.id, folder.name)
 
         # Matching each box folder to it's mapped column names
-        state = folder.name.removesuffix(" Data")  # "Kentucky Data" -> "Kentucky" so that they match
+        state = folder.name.removesuffix(" Data")  # "Kansas Data" -> "Kansas" so that they match
         if state not in mapping.columns or mapping[state].isna().all():
             print(f"  No column mapping for {state} yet. Skipping.") # this line prevents a parquet file being created for the states that have not been mapped. 
             # TODO perhaps later we change this so we can still see the aggregated past data currently found in the idaho file.
@@ -66,10 +66,10 @@ def main(token: str):
         stream = client.downloads.download_file(excel_file.id)
         file_bytes = stream.read()
 
-        if folder.name == "Kentucky Data": # TODO we can put this type of change on each state as needed. each one has nuances that come with using excel files.
-            sheet = "data"   # Kentucky's first sheet is a data dictionary, so i needed to specify the sheet name
+        if folder.name == "Kansas Data": # TODO we can put this type of change on each state as needed. each one has nuances that come with using excel files.
+            sheet = "data"   # Kansas's first sheet is a data dictionary, so i needed to specify the sheet name
             skip = [1]       # row under the headers holds field descriptions
-        elif folder.name == "Arkansas Data":
+        elif folder.name == "Alaska Data":
             sheet = 0   
             skip = [1,2]       # 2 rows under the headers holds field descriptions
 

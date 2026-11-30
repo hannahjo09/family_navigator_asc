@@ -1,10 +1,9 @@
 ---
-title: "FNP Report"
+title: "Family Navigator Program"
 format:
   dashboard:
     embed-resources: true
-    css: styles.css
-    theme: lux
+    theme: [lux, styles.scss]
 jupyter: python3
 ---
 
@@ -19,6 +18,11 @@ from IPython.display import Markdown
 import numpy as np
 
 BENCHMARKS = {"Screened by 1 month": 30, "Diagnosed by 3 months": 90, "In EI by 6 months": 180}
+BENCHMARK_COLORS = {
+    "Screened by 1 month": "#2a78b5",    # blue
+    "Diagnosed by 3 months": "#2e9e6b",  # green
+    "In EI by 6 months": "#8a5cc7",      # purple
+}
 
 # Load all the state parquet files to dataframes and concatenate
 dfs = []
@@ -67,20 +71,20 @@ summary_table = (
 total_children = int(summary_table["Children"].sum())
 
 # functions to be used for each state's dashboard
-def benchmark_box(state, benchmark, icon):
+def benchmark_box(state, benchmark, icon, color):
     """Value box contents for one state's benchmark, pulled from summary_table."""
     value = summary_table.set_index("State").loc[state, benchmark]
     return dict(
         icon=icon,
-        color="primary",
+        color=color,
         value="—" if pd.isna(value) else f"{value:.0f}%",
     )
 
-def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days from birth"):
+def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days from birth", bin_days=7, color="#010101"):
     """Histogram of a days column for one state, with an optional reference line."""
     data = fnp.loc[(fnp["state"] == state) & (fnp[days_col] >= 0), [days_col]].dropna()
 
-    fig = px.histogram(data, x=days_col, nbins=50)
+    fig = px.histogram(data, x=days_col)
 
     median = data[days_col].median()
     if limit is not None:
@@ -90,7 +94,8 @@ def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days 
         fig.add_annotation(text=f"median {median:.0f} days", xref="paper", yref="paper",
                            x=1, y=1.08, showarrow=False, font=dict(size=12))
 
-    fig.update_traces(marker_color="#010101", marker_line_color="black", marker_line_width=1)
+    fig.update_traces(xbins=dict(start=0, size=bin_days),
+                  marker_color=color, marker_line_color="black", marker_line_width=1)
     fig.update_layout(
         plot_bgcolor="white",     # area behind the bars
         paper_bgcolor="white",    # area around the chart (axis labels, margins)
@@ -101,13 +106,23 @@ def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days 
     )
 
     # Whole-number y-axis ticks
-    counts, _ = np.histogram(data[days_col], bins=50)
+    max_day = data[days_col].max() if len(data) else 0
+    counts, _ = np.histogram(data[days_col], bins=np.arange(0, max_day + bin_days, bin_days))
     if counts.max(initial=0) < 10:
         fig.update_yaxes(dtick=1)
     fig.update_yaxes(tickformat=",d")
     fig.update_yaxes(gridcolor="#555454", zerolinecolor="#030303")
 
     return fig
+
+def historical_box(perc, benchmark, icon):
+    """Value box contents for one state's historical data, hardcoded for now"""
+    return dict(
+        icon=icon,
+        color="primary",
+        value="—" if perc is None else f"{perc:.0f}%",
+    )    
+
 ```
 
 # Overview
@@ -119,7 +134,7 @@ def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days 
 Benchmarks follow the EHDI 1-3-6 guideline: screened by 1 month,
 diagnosed by 3 months, enrolled in early intervention by 6 months.
 
-(Your definitions go here: which screen date counts, what the denominator is.)
+Screening inclues both "well-baby" and "NICU" hearing screens. Diagnosis is based on the initial diagnostic audiology evaluation. Early intervention enrollment is based on the first date of service with an early intervention provider.
 
 ## Column
 
@@ -151,86 +166,151 @@ dict(icon="people-fill", color="primary", value=f"{total_children:,}")
 )
 ```
 
-# Kentucky
+# Kansas
 
 ## Row {height=30%}
 
 ```{python}
 #| content: valuebox
 #| title: "Screened by 1 month"
-benchmark_box("Kentucky", "Screened by 1 month", "clipboard-check")
+benchmark_box("Kansas", "Screened by 1 month", "clipboard-check", BENCHMARK_COLORS["Screened by 1 month"])
 ```
 
 ```{python}
 #| content: valuebox
 #| title: "Diagnosed by 3 months"
-benchmark_box("Kentucky", "Diagnosed by 3 months", "search")
+benchmark_box("Kansas", "Diagnosed by 3 months", "search", BENCHMARK_COLORS["Diagnosed by 3 months"])
 ```
 
 ```{python}
 #| content: valuebox
 #| title: "In EI by 6 months"
-benchmark_box("Kentucky", "In EI by 6 months", "people")
+benchmark_box("Kansas", "In EI by 6 months", "people", BENCHMARK_COLORS["In EI by 6 months"])
 ```
 
 ## Row {height=35% .tabset}
 
 ```{python}
 #| title: "Screening"
-days_histogram("Kentucky", "days_to_screen",
-               BENCHMARKS["Screened by 1 month"], "1-month benchmark")
+days_histogram("Kansas", "days_to_screen",
+               BENCHMARKS["Screened by 1 month"], "1-month benchmark", x_title="Days from birth", bin_days =7, color=BENCHMARK_COLORS["Screened by 1 month"])
 ```
 
 ```{python}
 #| title: "Diagnosis"
-days_histogram("Kentucky", "days_to_dx",
-               BENCHMARKS["Diagnosed by 3 months"], "3-month benchmark")
+days_histogram("Kansas", "days_to_dx",
+               BENCHMARKS["Diagnosed by 3 months"], "3-month benchmark", x_title="Days from birth", bin_days =7,
+               color=BENCHMARK_COLORS["Diagnosed by 3 months"])
 ```
 
 ```{python}
 #| title: "EI enrollment"
-days_histogram("Kentucky", "days_to_ei",
-               BENCHMARKS["In EI by 6 months"], "6-month benchmark")
+days_histogram("Kansas", "days_to_ei",
+               BENCHMARKS["In EI by 6 months"], "6-month benchmark", x_title="Days from birth", bin_days =7,
+               color=BENCHMARK_COLORS["In EI by 6 months"])
 ```
 
-# Arkansas
+# Alaska
 
 ## Row {height=30%}
 
 ```{python}
 #| content: valuebox
 #| title: "Screened by 1 month"
-benchmark_box("Arkansas", "Screened by 1 month", "clipboard-check")
+benchmark_box("Alaska", "Screened by 1 month", "clipboard-check", BENCHMARK_COLORS["Screened by 1 month"])
 ```
 
 ```{python}
 #| content: valuebox
 #| title: "Diagnosed by 3 months"
-benchmark_box("Arkansas", "Diagnosed by 3 months", "search")
+benchmark_box("Alaska", "Diagnosed by 3 months", "search", BENCHMARK_COLORS["Diagnosed by 3 months"])
 ```
 
 ```{python}
 #| content: valuebox
 #| title: "In EI by 6 months"
-benchmark_box("Arkansas", "In EI by 6 months", "people")
+benchmark_box("Alaska", "In EI by 6 months", "people", BENCHMARK_COLORS["In EI by 6 months"])
 ```
 
 ## Row {height=35% .tabset}
 
 ```{python}
 #| title: "Screening"
-days_histogram("Arkansas", "days_to_screen",
-               BENCHMARKS["Screened by 1 month"], "1-month benchmark")
+days_histogram("Alaska", "days_to_screen",
+               BENCHMARKS["Screened by 1 month"], "1-month benchmark", x_title="Days from birth", bin_days =7, color=BENCHMARK_COLORS["Screened by 1 month"])
 ```
 
 ```{python}
 #| title: "Diagnosis"
-days_histogram("Arkansas", "days_to_dx",
-               BENCHMARKS["Diagnosed by 3 months"], "3-month benchmark")
+days_histogram("Alaska", "days_to_dx",
+               BENCHMARKS["Diagnosed by 3 months"], "3-month benchmark", x_title="Days from birth", bin_days =7, color=BENCHMARK_COLORS["Diagnosed by 3 months"])
 ```
 
 ```{python}
 #| title: "EI enrollment"
-days_histogram("Arkansas", "days_to_ei",
-               BENCHMARKS["In EI by 6 months"], "6-month benchmark")
+days_histogram("Alaska", "days_to_ei",
+               BENCHMARKS["In EI by 6 months"], "6-month benchmark", x_title="Days from birth", bin_days =7, color=BENCHMARK_COLORS["In EI by 6 months"])
+```
+
+# Illinois
+
+::: {.card title="Placeholder for current Illinois data"}
+Content coming soon.
+:::
+
+## Row 
+```{python}
+#| content: valuebox
+dict(icon="calendar", color="light", value="2023")
+```
+
+```{python}
+#| content: valuebox
+#| title: "Screened by 1 month"
+historical_box(92.26, "Screened by 1 month", "clipboard-check")
+```
+
+```{python}
+#| content: valuebox
+#| title: "Diagnosed by 3 months"
+historical_box(75.63, "Diagnosed by 3 months", "search")
+```
+
+```{python}
+#| content: valuebox
+#| title: "In EI by 6 months"
+historical_box(81.9, "In EI by 6 months", "people")
+```
+
+## Row 
+```{python}
+#| content: valuebox
+dict(icon="calendar", color="light", value="2024")
+```
+
+```{python}
+#| content: valuebox
+#| title: "Screened by 1 month"
+historical_box(93.04, "Screened by 1 month", "clipboard-check")
+```
+
+```{python}
+#| content: valuebox
+#| title: "Diagnosed by 3 months"
+historical_box(72.94, "Diagnosed by 3 months", "search")
+```
+
+```{python}
+#| content: valuebox
+#| title: "In EI by 6 months"
+historical_box(55.56, "In EI by 6 months", "people")
+```
+
+
+```{=html}
+<script>
+document.addEventListener("shown.bs.tab", function () {
+  window.dispatchEvent(new Event("resize"));
+});
+</script>
 ```
