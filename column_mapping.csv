@@ -1,4 +1,4 @@
-﻿strd_column,type,Kansas,Alaska,Illinois,New Mexico
+﻿strd_column,type,State1,State2,State3,State4
 unique_id,int,unique_id,IID,,
 catchment_area_number,int,catchment_area_number,,,
 child_dob,date,child_dob,IDOB,,

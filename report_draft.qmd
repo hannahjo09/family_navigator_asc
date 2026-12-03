@@ -19,9 +19,9 @@ import numpy as np
 
 BENCHMARKS = {"Screened by 1 month": 30, "Diagnosed by 3 months": 90, "In EI by 6 months": 180}
 BENCHMARK_COLORS = {
-    "Screened by 1 month": "#2a78b5",    # blue
-    "Diagnosed by 3 months": "#2e9e6b",  # green
-    "In EI by 6 months": "#8a5cc7",      # purple
+    "Screened by 1 month": "#ffd17e",    # IDRPP Primary Colors
+    "Diagnosed by 3 months": "#5b616b",  
+    "In EI by 6 months": "#fdb81e",      
 }
 
 # Load all the state parquet files to dataframes and concatenate
@@ -88,7 +88,7 @@ def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days 
 
     median = data[days_col].median()
     if limit is not None:
-        fig.add_vline(x=limit, line_dash="dash", line_color="orange", line_width=2,
+        fig.add_vline(x=limit, line_dash="dash", line_color="#00263a", line_width=2,
                       annotation_text=limit_label, annotation_position="top right")
     if pd.notna(median):
         fig.add_annotation(text=f"median {median:.0f} days", xref="paper", yref="paper",
@@ -115,6 +115,13 @@ def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days 
 
     return fig
 
+def historical_box(perc, benchmark, icon):
+    """Value box contents for one state's historical data, hardcoded for now"""
+    return dict(
+        icon=icon,
+        color="primary",
+        value="—" if perc is None else f"{perc:.0f}%",
+    )    
 
 ```
 
@@ -124,15 +131,22 @@ def days_histogram(state, days_col, limit=None, limit_label=None, x_title="Days 
 
 **About this page**
 
+THIS IS SIMULATED DATA. The data on this page is not real and is for demonstration purposes only.
+
+The Family Navigator Program (FNP) is a program designed to support families in navigating the early intervention process for children with hearing loss. The program aims to ensure that children are screened, diagnosed, and enrolled in early intervention services in a timely manner.
+
 Benchmarks follow the EHDI 1-3-6 guideline: screened by 1 month,
 diagnosed by 3 months, enrolled in early intervention by 6 months.
 
-Screening inclues both "well-baby" and "NICU" hearing screens. Diagnosis is based on the initial diagnostic audiology evaluation. Early intervention enrollment is based on the first date of service with an early intervention provider.
+Screening inclues both "well-baby" and "NICU" hearing screens. 
+Diagnosis is based on the initial diagnostic audiology evaluation. 
+Early intervention enrollment is based on the first date of service with an early intervention provider.
 
 ## Column
 
+### Row {height="200px"}
 
-The Family Navigator Program (FNP) is a program designed to support families in navigating the early intervention process for children with hearing loss. The program aims to ensure that children are screened, diagnosed, and enrolled in early intervention services in a timely manner.
+![](logo.png){fig-alt="Institute for Disability Research, Policy & Practice, Utah State University" height="140px"}
 
 ### Row {height="200px"}
 
@@ -159,110 +173,151 @@ dict(icon="people-fill", color="primary", value=f"{total_children:,}")
 )
 ```
 
-# Kansas
+# State1
+## {.sidebar}
+
+**About this page**
+
+THIS IS SIMULATED DATA. The data on this page is not real and is for demonstration purposes only.
 
 ## Row {height=30%}
 
 ```{python}
 #| content: valuebox
 #| title: "Screened by 1 month"
-benchmark_box("Kansas", "Screened by 1 month", "clipboard-check", BENCHMARK_COLORS["Screened by 1 month"])
+benchmark_box("State1", "Screened by 1 month", "clipboard-check", BENCHMARK_COLORS["Screened by 1 month"])
 ```
 
 ```{python}
 #| content: valuebox
 #| title: "Diagnosed by 3 months"
-benchmark_box("Kansas", "Diagnosed by 3 months", "search", BENCHMARK_COLORS["Diagnosed by 3 months"])
+benchmark_box("State1", "Diagnosed by 3 months", "search", BENCHMARK_COLORS["Diagnosed by 3 months"])
 ```
 
 ```{python}
 #| content: valuebox
 #| title: "In EI by 6 months"
-benchmark_box("Kansas", "In EI by 6 months", "people", BENCHMARK_COLORS["In EI by 6 months"])
+benchmark_box("State1", "In EI by 6 months", "people", BENCHMARK_COLORS["In EI by 6 months"])
 ```
 
 ## Row {height=35% .tabset}
 
 ```{python}
 #| title: "Screening"
-days_histogram("Kansas", "days_to_screen",
+days_histogram("State1", "days_to_screen",
                BENCHMARKS["Screened by 1 month"], "1-month benchmark", x_title="Days from birth", bin_days =7, color=BENCHMARK_COLORS["Screened by 1 month"])
 ```
 
 ```{python}
 #| title: "Diagnosis"
-days_histogram("Kansas", "days_to_dx",
+days_histogram("State1", "days_to_dx",
                BENCHMARKS["Diagnosed by 3 months"], "3-month benchmark", x_title="Days from birth", bin_days =7,
                color=BENCHMARK_COLORS["Diagnosed by 3 months"])
 ```
 
 ```{python}
 #| title: "EI enrollment"
-days_histogram("Kansas", "days_to_ei",
+days_histogram("State1", "days_to_ei",
                BENCHMARKS["In EI by 6 months"], "6-month benchmark", x_title="Days from birth", bin_days =7,
                color=BENCHMARK_COLORS["In EI by 6 months"])
 ```
 
-# Alaska
+# State2
+## {.sidebar}
+
+**About this page**
+
+THIS IS SIMULATED DATA. The data on this page is not real and is for demonstration purposes only.
 
 ## Row {height=30%}
 
 ```{python}
 #| content: valuebox
 #| title: "Screened by 1 month"
-benchmark_box("Alaska", "Screened by 1 month", "clipboard-check", BENCHMARK_COLORS["Screened by 1 month"])
+benchmark_box("State2", "Screened by 1 month", "clipboard-check", BENCHMARK_COLORS["Screened by 1 month"])
 ```
 
 ```{python}
 #| content: valuebox
 #| title: "Diagnosed by 3 months"
-benchmark_box("Alaska", "Diagnosed by 3 months", "search", BENCHMARK_COLORS["Diagnosed by 3 months"])
+benchmark_box("State2", "Diagnosed by 3 months", "search", BENCHMARK_COLORS["Diagnosed by 3 months"])
 ```
 
 ```{python}
 #| content: valuebox
 #| title: "In EI by 6 months"
-benchmark_box("Alaska", "In EI by 6 months", "people", BENCHMARK_COLORS["In EI by 6 months"])
+benchmark_box("State2", "In EI by 6 months", "people", BENCHMARK_COLORS["In EI by 6 months"])
 ```
 
 ## Row {height=35% .tabset}
 
 ```{python}
 #| title: "Screening"
-days_histogram("Alaska", "days_to_screen",
+days_histogram("State2", "days_to_screen",
                BENCHMARKS["Screened by 1 month"], "1-month benchmark", x_title="Days from birth", bin_days =7, color=BENCHMARK_COLORS["Screened by 1 month"])
 ```
 
 ```{python}
 #| title: "Diagnosis"
-days_histogram("Alaska", "days_to_dx",
+days_histogram("State2", "days_to_dx",
                BENCHMARKS["Diagnosed by 3 months"], "3-month benchmark", x_title="Days from birth", bin_days =7, color=BENCHMARK_COLORS["Diagnosed by 3 months"])
 ```
 
 ```{python}
 #| title: "EI enrollment"
-days_histogram("Alaska", "days_to_ei",
+days_histogram("State2", "days_to_ei",
                BENCHMARKS["In EI by 6 months"], "6-month benchmark", x_title="Days from birth", bin_days =7, color=BENCHMARK_COLORS["In EI by 6 months"])
 ```
 
-# Illinois
+# State3
+## {.sidebar}
 
-::: {.card title="Placeholder for current Illinois data"}
+**About this page**
+
+THIS IS SIMULATED DATA. The data on this page is not real and is for demonstration purposes only.
+
+::: {.card title="Placeholder for current State3 data"}
 Content coming soon.
 :::
 
-## Row
-
+## Row 
 ```{python}
 #| title: "Historical benchmarks"
-illinois_history = pd.DataFrame({
+idaho_history = pd.DataFrame({
     "Year": ["2023", "2024"],
-    "Screened by 1 month": [92.26, 93.04],
-    "Diagnosed by 3 months": [75.63, 72.94],
-    "In EI by 6 months": [81.9, 55.56],
+    "Screened by 1 month": [85, 90],
+    "Diagnosed by 3 months": [78, 74],
+    "In EI by 6 months": [84, 58],
 })
 (
-    illinois_history.style
+    idaho_history.style
+    .hide(axis="index")
+    .format("{:.0f}%", subset=list(BENCHMARKS), na_rep="—")
+)
+```
+
+# State4
+## {.sidebar}
+
+**About this page**
+
+THIS IS SIMULATED DATA. The data on this page is not real and is for demonstration purposes only.
+
+::: {.card title="Placeholder for current State4 data"}
+Content coming soon.
+:::
+
+## Row 
+```{python}
+#| title: "Historical benchmarks"
+texas_history = pd.DataFrame({
+    "Year": ["2023", "2024"],
+    "Screened by 1 month": [95, 96],
+    "Diagnosed by 3 months": [37, 44],
+    "In EI by 6 months": [68, 61],
+})
+(
+    texas_history.style
     .hide(axis="index")
     .format("{:.0f}%", subset=list(BENCHMARKS), na_rep="—")
 )

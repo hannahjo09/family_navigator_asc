@@ -1,5 +1,5 @@
 /*-- scss:defaults --*/
-$primary: #030303;     // main color: navbar, "primary" value boxes, links
+$primary: #00263a;     // main color: navbar, "primary" value boxes, links
 $info: #4b9cc7;
 $success: #3a8a5c;
 $warning: #d08c2b;
@@ -9,5 +9,9 @@ $body-bg: #ffffff;     // page background
 /*-- scss:rules --*/
 .bslib-value-box[style*="background"],
 .bslib-value-box[style*="background"] * {
-  color: #000 !important;
+  color: $primary !important;
+}
+.card img[src*="logo"] {
+  display: block;
+  margin-bottom: 0.75rem;
 }
