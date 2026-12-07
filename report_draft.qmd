@@ -174,9 +174,8 @@ dict(icon="people-fill", color="primary", value=f"{total_children:,}")
 ```
 
 # State1
-## {.sidebar}
 
-**About this page**
+## Row
 
 THIS IS SIMULATED DATA. The data on this page is not real and is for demonstration purposes only.
 
@@ -223,9 +222,8 @@ days_histogram("State1", "days_to_ei",
 ```
 
 # State2
-## {.sidebar}
 
-**About this page**
+## Row
 
 THIS IS SIMULATED DATA. The data on this page is not real and is for demonstration purposes only.
 
@@ -270,11 +268,12 @@ days_histogram("State2", "days_to_ei",
 ```
 
 # State3
-## {.sidebar}
 
-**About this page**
+## Row
 
 THIS IS SIMULATED DATA. The data on this page is not real and is for demonstration purposes only.
+
+## Row
 
 ::: {.card title="Placeholder for current State3 data"}
 Content coming soon.
@@ -297,11 +296,11 @@ idaho_history = pd.DataFrame({
 ```
 
 # State4
-## {.sidebar}
-
-**About this page**
+## Row
 
 THIS IS SIMULATED DATA. The data on this page is not real and is for demonstration purposes only.
+
+## Row
 
 ::: {.card title="Placeholder for current State4 data"}
 Content coming soon.
